@@ -1,3 +1,4 @@
+import { ledgerPageSize, ledgerQuery } from '../utils/stockLedger.js';
 import { Router } from 'express';
 import { authenticate, requireFarmOwner } from '../middleware/auth.js';
 import Batch from '../models/Batch.js';
@@ -19,6 +20,29 @@ router.get('/', async (req, res, next) => {
     });
     const items = await InventoryItem.find(query).sort({ itemName: 1 }).limit(500).lean();
     res.json({ data: items.map(item => ({ ...item, lowStock: isLowStock(item) })) });
+  } catch (error) { next(error); }
+});
+router.get('/transactions', async (req, res, next) => {
+  let query;
+  try {
+    query = ledgerQuery(req.user._id, req.query);
+  } catch (error) {
+    return res.status(400).json({ error: { code: 'INVALID_LEDGER_FILTER', message: error.message } });
+  }
+  try {
+    const rows = await InventoryTransaction.find(query.filter)
+      .select('item batch user date transactionType delta balanceAfter reason')
+      .populate('item', 'itemName sku unit archived')
+      .populate('batch', 'batchId')
+      .populate('user', 'name')
+      .sort({ date: -1, _id: -1 })
+      .skip((query.page - 1) * ledgerPageSize)
+      .limit(ledgerPageSize + 1)
+      .lean();
+    res.json({
+      data: rows.slice(0, ledgerPageSize),
+      pagination: { page: query.page, limit: ledgerPageSize, hasNext: rows.length > ledgerPageSize }
+    });
   } catch (error) { next(error); }
 });
 router.post('/', async (req, res, next) => {

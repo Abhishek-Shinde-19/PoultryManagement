@@ -16,6 +16,7 @@ Base URL: `http://localhost:5000/api`
 | GET/POST/PATCH/DELETE | `/daily-records` | Farm owner | Filtered daily records, unique batch/day entry and mortality-safe changes |
 | GET/POST/PATCH | `/company-supplies` | Farm owner | Keep contracting-company supply receipts separate from farmer stock |
 | GET/POST/PATCH/DELETE | `/inventory` | Farm owner | Manage items without direct quantity edits |
+| GET | `/inventory/transactions` | Farm owner | Read the farm-wide stock ledger |
 | POST/GET | `/inventory/:id/transactions` | Farm owner | Append a stock transaction and read its ledger |
 | GET/PATCH | `/notifications` | Signed-in user | List, filter, and mark owned notifications read |
 | PATCH | `/notifications/read-all` | Signed-in user | Mark all own notifications read |
@@ -51,3 +52,17 @@ Enquiry body: `{ "name": "...", "mobile": "...", "email": "...", "subject": "...
 Errors use `{ "error": { "code": "...", "message": "..." } }`.
 
 Registration body: `{ "name": "...", "email": "...", "password": "..." }`. Public registration always creates the `farmer` role; clients cannot choose an elevated role. The JWT signing key must be set to at least 32 characters. Further account administration and farm-owner provisioning will be added with the admin controls.
+
+## Stock ledger
+
+Open **Stock ledger** in the farm owner sidebar to review movements across inventory items. Archived items retain their transaction history. Apply a movement type or date range, then select **Export page CSV** to download the rows on the displayed page.
+
+`GET /api/inventory/transactions` accepts these optional query parameters.
+
+| Parameter | Accepted values |
+| --- | --- |
+| `from`, `to` | Inclusive UTC dates in `YYYY-MM-DD` format. Either bound can be supplied alone. |
+| `type` | `STOCK_IN`, `STOCK_OUT`, or `ADJUSTMENT` |
+| `page` | Positive integer, default 1 |
+
+The response contains `data` and `pagination` with `page`, `limit` (25), and `hasNext`. Rows are ordered by transaction date descending, then by document ID descending for matching timestamps. Each movement includes the signed quantity change and the balance stored when the transaction was recorded. Item names and units come from the current item record.

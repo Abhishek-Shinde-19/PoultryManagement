@@ -18,7 +18,7 @@ For the farm workflow, sign in with an account that has the `farm_owner` role an
 
 See [docs/SETUP_GUIDE.md](docs/SETUP_GUIDE.md). Copy `.env.example` to `.env`, configure MongoDB and a private JWT secret, run `npm install`, then `npm run dev`.
 
-Run the database-independent API checks with `npm run test --workspace server`. Build the production frontend with `npm run build`.
+Run the database-independent API checks with `npm run test --workspace server`. Run the workspace loading and ledger export checks with `npm run test --workspace client`. Build the production frontend with `npm run build`.
 
 ## Structure
 
