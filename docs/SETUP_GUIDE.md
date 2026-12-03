@@ -13,7 +13,7 @@
 4. Check `http://localhost:5000/api/health` for API/database status.
 5. Run `npm run test --workspace server` for the API validation and authorization checks; run `npm run build` to create the frontend production build.
 
-No default/demo account exists. Public registration creates a farmer/community account only; elevated accounts are not self-assigned. Never use a development secret in production. Cloudinary credentials are optional until community image uploads are implemented. Business contact details are intentionally placeholders until provided.
+There is no shared password or pre-created login in a fresh checkout. Public registration creates a farmer/community account only; a super admin must grant farm-owner access. The demonstration database may contain sample records, but its credentials are never stored in the repository. Never use a development secret in production. Cloudinary credentials are optional for community image uploads. Business contact details remain placeholders until confirmed.
 
 To provision the first administrator, set `BOOTSTRAP_ADMIN_NAME`, `BOOTSTRAP_ADMIN_EMAIL`, and a one-time `BOOTSTRAP_ADMIN_PASSWORD` of at least 16 characters in your local environment, then run `npm run bootstrap:admin --workspace server`. The script refuses if a super admin already exists. Remove those temporary variables after it succeeds. The admin can promote farmer accounts to farm owner through the protected account management API.
 
@@ -21,4 +21,4 @@ The ESP32 sample uses HTTPS with a server certificate authority. Configure a dev
 
 ## Current scope
 
-The public landing page, enquiry API, farmer registration, sign-in, and role guard are in place. Farm dashboards and private operational modules are still being implemented.
+The repository includes the public site, farmer account and role flows, private farm owner workspace, farm operations APIs, inventory and expenses, analytics, reports, notifications, community and knowledge features, and IoT reading support. Read [PROJECT_OVERVIEW.md](PROJECT_OVERVIEW.md) for the module list, architecture, sample data details, and suggested team split.

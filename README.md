@@ -12,7 +12,7 @@ A MERN application for a broiler contract farming operation. The farm workflow r
 - Farmer profile/community feed, image upload integration, likes, comments, follows, reports and moderation; knowledge article management; operational expenses; analytics and printable PDF reports; enquiry moderation.
 - Architecture, requirements, data relationships and local setup documented in `docs/`.
 
-Private application modules are delivered incrementally; do not interpret the public site as evidence that authentication or farm modules are already available.
+For the farm workflow, sign in with an account that has the `farm_owner` role and open `/app`. Public registration creates a `farmer` account; a super admin must grant farm-owner access.
 
 ## Start locally
 
@@ -23,12 +23,12 @@ Run the database-independent API checks with `npm run test --workspace server`. 
 ## Structure
 
 ```text
-client/   React + Vite public experience and future dashboard
-server/   Express API, Mongoose persistence and future real-time services
-iot/      ESP32 firmware (planned)
-docs/     requirements, architecture, data and setup guides
+client/   React + Vite public website, admin tools and farm owner workspace
+server/   Express API, Mongoose models, access controls, reports and live updates
+iot/      ESP32 + SHT31 example firmware
+docs/     requirements, architecture, project overview and setup guides
 ```
 
-## Business data
+## Development data
 
-No capacity, location, certifications, contact details, performance metrics or demo accounts have been invented. The dashboard mock illustration is explicitly labeled as illustrative and contains no farm data. Never commit `.env` or real personal information.
+The farm owner workspace can be populated with clearly labeled synthetic records using `npm run seed:demo --workspace server`. These records are for development demonstrations only and do not represent actual farm performance. See [docs/PROJECT_OVERVIEW.md](docs/PROJECT_OVERVIEW.md) for project details and [docs/SETUP_GUIDE.md](docs/SETUP_GUIDE.md) for local setup. Never commit `.env` or real personal information.
