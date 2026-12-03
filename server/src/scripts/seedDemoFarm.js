@@ -16,7 +16,7 @@ import Notification from '../models/Notification.js';
 
 dotenv.config({ path: fileURLToPath(new URL('../../../.env', import.meta.url)) });
 
-const ownerEmail = process.env.DEMO_FARM_OWNER_EMAIL || 'abhi@example.com';
+const ownerEmail = process.env.DEMO_FARM_OWNER_EMAIL || 'abhi@test.com';
 const day = value => new Date(`${value}T12:00:00+05:30`);
 
 async function seed() {
