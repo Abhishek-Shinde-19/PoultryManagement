@@ -4,6 +4,7 @@ const FarmWorkspace = lazy(() => import('./FarmWorkspace.jsx'));
 const AdminWorkspace = lazy(() => import('./AdminWorkspace.jsx'));
 const CommunityPage = lazy(() => import('./PublicContentPages.jsx').then(m => ({ default: m.CommunityPage })));
 const KnowledgePage = lazy(() => import('./PublicContentPages.jsx').then(m => ({ default: m.KnowledgePage })));
+const DemoPage = lazy(() => import('./DemoPage.jsx'));
 import { ArrowDown, ArrowRight, Bird, Check, CircleGauge, ClipboardList, CloudSun, Menu, ShieldCheck, Sprout, Users, X } from 'lucide-react';
 
 const nav = [['Our approach', '#approach'], ['Farm operations', '#operations'], ['For farmers', '#platform'], ['About us', '#about']];
@@ -70,7 +71,7 @@ function PublicSite() {
     } catch { setNotice('We could not send that just now. Please try again later.'); }
   }
   return <>
-    <header className="site-header"><div className="nav-wrap"><Brand/><nav className={menuOpen ? 'nav-links open' : 'nav-links'}>{nav.map(([label, href]) => <a key={label} href={href} onClick={() => setMenuOpen(false)}>{label}</a>)}<a className="nav-login" href="/app">Farm portal <ArrowRight size={15}/></a></nav><button className="menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? 'Close menu' : 'Open menu'}>{menuOpen ? <X/> : <Menu/>}</button></div></header>
+    <header className="site-header"><div className="nav-wrap"><Brand/><nav className={menuOpen ? 'nav-links open' : 'nav-links'}>{nav.map(([label, href]) => <a key={label} href={href} onClick={() => setMenuOpen(false)}>{label}</a>)}<a href="/app" onClick={() => setMenuOpen(false)}>Farm portal</a><a className="nav-login" href="/demo" onClick={() => setMenuOpen(false)}>View demo <ArrowRight size={15}/></a></nav><button className="menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? 'Close menu' : 'Open menu'}>{menuOpen ? <X/> : <Menu/>}</button></div></header>
     <main id="top">
       <section className="hero"><div className="hero-image" role="img" aria-label="Poultry shed with daylight and well-managed birds"/><div className="hero-shade"/><div className="hero-content"><div className="eyebrow"><span/> CONTRACT BROILER FARMING, WITH CLARITY</div><h1>Good farming<br/>starts with <em>good<br/>information.</em></h1><p>We raise broiler birds in partnership with contracting companies, with careful daily work at the heart of every flock.</p><div className="hero-actions"><a className="button light" href="#approach">Get to know us <ArrowRight size={17}/></a><a className="text-link light-link" href="#operations">See how we work <ArrowDown size={16}/></a></div><div className="hero-note"><span className="note-icon"><Sprout size={18}/></span><span>Practical farm care.<br/><b>Clear records, every day.</b></span></div></div><div className="hero-caption">A considered approach to broiler farming</div></section>
       <section className="intro section" id="approach"><div className="section-kicker">01 — OUR APPROACH</div><div className="intro-grid"><h2>Contract farming is a <em>partnership.</em></h2><div className="intro-copy"><p>In broiler contract farming, the company generally supplies chicks, feed and agreed inputs, then purchases the grown birds under the contract. The farmer cares for the flock and manages the work in between.</p><p>That means looking after bird health, feed and water, shed conditions, cleaning, biosecurity and reliable daily records.</p><a className="under-link" href="#operations">A closer look at farm operations <ArrowRight size={16}/></a></div></div></section>
@@ -87,6 +88,7 @@ function PublicSite() {
 
 function App() {
   const location = useLocation();
+  if (location.pathname === '/demo') return <Suspense fallback={<div className="farm-loading">Opening sample demo…</div>}><DemoPage/></Suspense>;
   if (location.pathname === '/app' || location.pathname.startsWith('/app/')) return <Suspense fallback={<div className="farm-loading">Opening farm workspace…</div>}><FarmWorkspace/></Suspense>;
   if (location.pathname === '/admin' || location.pathname.startsWith('/admin/')) return <Suspense fallback={<div className="farm-loading">Opening platform tools…</div>}><AdminWorkspace/></Suspense>;
   if (location.pathname === '/') return <PublicSite/>;
