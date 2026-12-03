@@ -1,11 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import './transaction-history.css';
 
-const transactionLabels = {
-  STOCK_IN: 'Stock in',
-  STOCK_OUT: 'Stock out',
-  ADJUSTMENT: 'Adjustment'
-};
+import { movementLabels } from './ledgerCsv.js';
 
 export default function TransactionHistory({ api, item }) {
   const [open, setOpen] = useState(false);
@@ -53,7 +49,7 @@ function HistoryDialog({ api, item, onClose }) {
             <th scope="col" key={label}>{label}</th>)}</tr></thead>
           <tbody>{rows.map(row => <tr key={row._id}>
             <td>{new Date(row.date).toLocaleDateString()}</td>
-            <td>{transactionLabels[row.transactionType] || row.transactionType}</td>
+            <td>{movementLabels[row.transactionType] || row.transactionType}</td>
             <td>{row.delta > 0 ? '+' : ''}{row.delta}</td>
             <td>{row.balanceAfter}</td><td>{row.reason}</td>
             <td>{row.batch?.batchId || '—'}</td><td>{row.user?.name || '—'}</td>

@@ -9,5 +9,5 @@ const schema = new mongoose.Schema({
   date: { type: Date, required: true }, user: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
   batch: { type: mongoose.Schema.Types.ObjectId, ref: 'Batch' }, reason: { type: String, trim: true, required: true, maxlength: 1000 }
 }, { timestamps: true });
-schema.index({ owner: 1, date: -1 });
+schema.index({ owner: 1, date: -1, _id: -1 });
 export default mongoose.model('InventoryTransaction', schema);

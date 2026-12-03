@@ -1,3 +1,5 @@
+import StockLedger from './inventory/StockLedger.jsx';
+import { BookOpen } from 'lucide-react';
 import { useFarmSection } from './farm/useFarmSection.js';
 import Overview from './farm/Overview.jsx';
 import Sheds from './farm/Sheds.jsx';
@@ -37,6 +39,7 @@ const sections = [
   ['batches', 'Batches', Bird],
   ['records', 'Daily records', ClipboardList],
   ['inventory', 'Inventory', Boxes],
+  ['stock-ledger', 'Stock ledger', BookOpen],
   ['supplies', 'Company supplies', PackageCheck],
   ['expenses', 'Expenses', FileText],
   ['iot', 'Sensor monitoring', Activity],
@@ -99,6 +102,7 @@ function FarmWorkspace() {
     ownerId,
     knownSection,
     rangeDays,
+    knownSection === 'stock-ledger' ? location.search : '',
   );
   useEffect(() => {
     const token = JSON.parse(sessionStorage.getItem('shivratna-session') || 'null')?.token;
@@ -221,6 +225,8 @@ function FarmWorkspace() {
     </>
   );
   const content = () => {
+    if (knownSection === 'stock-ledger')
+      return <StockLedger result={data} failed={Boolean(loadError)} />;
     if (!data) return loadError ? null : <Loading />;
     switch (knownSection) {
       case 'dashboard':

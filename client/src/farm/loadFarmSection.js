@@ -8,8 +8,11 @@ const paths = {
   notifications: '/notifications',
 };
 
-export async function loadFarmSection(api, section, rangeDays, signal) {
+export async function loadFarmSection(api, section, rangeDays, signal, search = '') {
   const get = async (path, params) => (await api.get(path, { params, signal })).data;
+  if (section === 'stock-ledger') {
+    return { data: await get('/inventory/transactions', new URLSearchParams(search)) };
+  }
   if (section === 'dashboard') {
     const to = new Date();
     const from = new Date(to.getTime() - rangeDays * 86_400_000);

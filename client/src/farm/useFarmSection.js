@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { loadFarmSection } from './loadFarmSection.js';
 
-export function useFarmSection(api, ownerId, section, rangeDays) {
+export function useFarmSection(api, ownerId, section, rangeDays, search = '') {
   const query = useMemo(
-    () => ({ api, ownerId, section, rangeDays }),
-    [api, ownerId, section, rangeDays],
+    () => ({ api, ownerId, section, rangeDays, search }),
+    [api, ownerId, section, rangeDays, search],
   );
   const [result, setResult] = useState(null);
   const currentLoad = useRef(null);
@@ -17,7 +17,13 @@ export function useFarmSection(api, ownerId, section, rangeDays) {
       controller = new AbortController();
       const { signal } = controller;
       try {
-        const values = await loadFarmSection(query.api, query.section, query.rangeDays, signal);
+        const values = await loadFarmSection(
+          query.api,
+          query.section,
+          query.rangeDays,
+          signal,
+          query.search,
+        );
         if (!signal.aborted) setResult({ query, ...values });
       } catch (cause) {
         if (signal.aborted) return;

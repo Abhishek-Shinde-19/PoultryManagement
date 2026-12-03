@@ -8,6 +8,7 @@ test('each farm screen requests only its own records and form options', async ()
     batches: ['/batches', '/sheds'],
     records: ['/daily-records', '/batches'],
     inventory: ['/inventory', '/batches'],
+    'stock-ledger': ['/inventory/transactions'],
     supplies: ['/company-supplies', '/batches'],
     expenses: ['/expenses', '/batches'],
     notifications: ['/notifications'],
