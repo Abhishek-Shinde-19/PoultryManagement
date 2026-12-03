@@ -120,7 +120,7 @@ server/                    Express API and MongoDB models
   src/scripts/              Admin bootstrap and sample data seeding
 iot/esp32/                 ESP32 and SHT31 example firmware
 docs/                      Setup, requirements, API, and project guides
-output/                    Shared project presentation draft
+docs/presentations/        Shared project presentation draft
 ```
 
 ## Run the project locally

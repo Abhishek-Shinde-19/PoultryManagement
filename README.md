@@ -29,6 +29,8 @@ iot/      ESP32 + SHT31 example firmware
 docs/     requirements, architecture, project overview and setup guides
 ```
 
+For a walkthrough of the project, see the [farm portal demo presentation](docs/presentations/Shivratna_Farm_Portal_Demo_Draft.pptx).
+
 ## Development data
 
 The farm owner workspace can be populated with clearly labeled synthetic records using `npm run seed:demo --workspace server`. These records are for development demonstrations only and do not represent actual farm performance. See [docs/PROJECT_OVERVIEW.md](docs/PROJECT_OVERVIEW.md) for project details and [docs/SETUP_GUIDE.md](docs/SETUP_GUIDE.md) for local setup. Never commit `.env` or real personal information.
