@@ -1,3 +1,4 @@
+import { useFarmSection } from './farm/useFarmSection.js';
 import Overview from './farm/Overview.jsx';
 import Sheds from './farm/Sheds.jsx';
 import Batches from './farm/Batches.jsx';
@@ -8,7 +9,7 @@ import Expenses from './farm/Expenses.jsx';
 import FarmNotifications from './farm/FarmNotifications.jsx';
 import SensorMonitoring from './farm/SensorMonitoring.jsx';
 import { Loading, ArrowRightIcon } from './farm/components.jsx';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import axios from 'axios';
 import { io } from 'socket.io-client';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
@@ -62,10 +63,6 @@ function FarmWorkspace() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
-  const [data, setData] = useState(null);
-  const [shedOptions, setShedOptions] = useState([]);
-  const [batchOptions, setBatchOptions] = useState([]);
-  const [deviceOptions, setDeviceOptions] = useState([]);
   const [rangeDays, setRangeDays] = useState(30);
   const section = location.pathname.split('/')[2] || 'dashboard';
   const knownSection = sections.some((s) => s[0] === section) ? section : 'dashboard';
@@ -96,60 +93,13 @@ function FarmWorkspace() {
       active = false;
     };
   }, [api]);
-  const load = useCallback(
-    async (preserve = false) => {
-      if (!user || user.role !== 'farm_owner') return;
-      setError('');
-      if (!preserve) setData(null);
-      try {
-        let result;
-        if (knownSection === 'dashboard') {
-          const to = new Date(),
-            from = new Date(to.getTime() - rangeDays * 86_400_000);
-          result = (
-            await api.get(
-              `/analytics/dashboard?from=${encodeURIComponent(from.toISOString())}&to=${encodeURIComponent(to.toISOString())}`,
-            )
-          ).data.data;
-        } else if (knownSection === 'sheds') result = (await api.get('/sheds')).data.data;
-        else if (knownSection === 'batches') result = (await api.get('/batches')).data.data;
-        else if (knownSection === 'records') result = (await api.get('/daily-records')).data.data;
-        else if (knownSection === 'inventory') result = (await api.get('/inventory')).data.data;
-        else if (knownSection === 'supplies')
-          result = (await api.get('/company-supplies')).data.data;
-        else if (knownSection === 'expenses') result = (await api.get('/expenses')).data.data;
-        else if (knownSection === 'notifications') result = (await api.get('/notifications')).data;
-        else if (knownSection === 'iot') {
-          const [devices, readings] = await Promise.all([
-            api.get('/iot/devices'),
-            api.get('/iot/readings?limit=50'),
-          ]);
-          result = {
-            devices: devices.data.data,
-            readings: readings.data.data,
-            latest: readings.data.latest,
-          };
-        }
-        setData(result);
-        const [sheds, batches, devices] = await Promise.all([
-          api.get('/sheds'),
-          api.get('/batches?status=Active'),
-          api.get('/iot/devices'),
-        ]);
-        setShedOptions(sheds.data.data);
-        setBatchOptions(batches.data.data);
-        setDeviceOptions(devices.data.data);
-      } catch (cause) {
-        setError(
-          cause.response?.data?.error?.message || cause.message || 'Could not load this page.',
-        );
-      }
-    },
-    [api, knownSection, rangeDays, user?.id, user?.role],
+  const ownerId = !authLoading && user?.role === 'farm_owner' ? user.id : null;
+  const { data, shedOptions, batchOptions, loadError, reload } = useFarmSection(
+    api,
+    ownerId,
+    knownSection,
+    rangeDays,
   );
-  useEffect(() => {
-    load();
-  }, [load]);
   useEffect(() => {
     const token = JSON.parse(sessionStorage.getItem('shivratna-session') || 'null')?.token;
     if (!token || user?.role !== 'farm_owner') return undefined;
@@ -157,15 +107,16 @@ function FarmWorkspace() {
       auth: { token },
       transports: ['websocket', 'polling'],
     });
-    const refresh = () => load(true);
-    socket.on('sensor:reading', refresh);
+    const refresh = () => reload();
+    if (knownSection === 'iot' || knownSection === 'dashboard')
+      socket.on('sensor:reading', refresh);
     socket.on('notification:new', refresh);
     return () => {
       socket.off('sensor:reading', refresh);
       socket.off('notification:new', refresh);
       socket.disconnect();
     };
-  }, [load, user?.role]);
+  }, [reload, knownSection, user?.role]);
   async function save(path, values, form) {
     setBusy(true);
     setError('');
@@ -178,7 +129,7 @@ function FarmWorkspace() {
           ? `${response.data.note} Device token: ${response.data.data.deviceToken}`
           : response.data.note || 'Saved successfully.',
       );
-      await load();
+      await reload();
     } catch (cause) {
       setError(
         cause.response?.data?.error?.message || 'Could not save. Check the fields and try again.',
@@ -193,7 +144,7 @@ function FarmWorkspace() {
     try {
       await api.patch(path, body);
       setNotice(success);
-      await load();
+      await reload();
     } catch (cause) {
       setError(cause.response?.data?.error?.message || 'Could not update this record.');
     }
@@ -203,7 +154,7 @@ function FarmWorkspace() {
     try {
       await api.delete(path);
       setNotice('Record removed.');
-      await load();
+      await reload();
     } catch (cause) {
       setError(cause.response?.data?.error?.message || 'Could not remove this record.');
     }
@@ -270,7 +221,7 @@ function FarmWorkspace() {
     </>
   );
   const content = () => {
-    if (!data) return <Loading />;
+    if (!data) return loadError ? null : <Loading />;
     switch (knownSection) {
       case 'dashboard':
         return <Overview data={data} update={update} />;
@@ -416,6 +367,12 @@ function FarmWorkspace() {
           </div>
         </header>
         <main className="farm-content">
+          {loadError && (
+            <div className="farm-alert error" role="alert">
+              {loadError}
+              <button onClick={reload}>Retry</button>
+            </div>
+          )}
           {error && (
             <div className="farm-alert error" role="alert">
               {error}
