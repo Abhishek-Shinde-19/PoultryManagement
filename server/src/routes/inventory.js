@@ -5,18 +5,20 @@ import InventoryItem from '../models/InventoryItem.js';
 import InventoryTransaction from '../models/InventoryTransaction.js';
 import Notification from '../models/Notification.js';
 import { upsertNotification } from '../services/notifications.js';
-import { stockDelta } from '../utils/inventory.js';
+import { inventoryFilter, isLowStock, stockDelta } from '../utils/inventory.js';
 
 const router = Router(); router.use(authenticate, requireFarmOwner);
 const categories = ['Medicines', 'Disinfectants', 'Cleaning materials', 'Protective equipment', 'Farm equipment', 'Other'];
 router.get('/', async (req, res, next) => {
   try {
-    const query = { owner: req.user._id, archived: false };
-    if (categories.includes(req.query.category)) query.category = req.query.category;
-    if (req.query.search) query.$or = [{ itemName: { $regex: String(req.query.search).slice(0, 80), $options: 'i' } }, { sku: { $regex: String(req.query.search).slice(0, 50), $options: 'i' } }];
-    if (req.query.lowStock === 'true') query.$expr = { $lte: ['$currentQuantity', '$minimumStockQuantity'] };
+    const { category, search, lowStock } = req.query;
+    const query = inventoryFilter(req.user._id, {
+      category: categories.includes(category) ? category : undefined,
+      search,
+      lowStock: lowStock === 'true'
+    });
     const items = await InventoryItem.find(query).sort({ itemName: 1 }).limit(500).lean();
-    res.json({ data: items.map(item => ({ ...item, lowStock: item.minimumStockQuantity > 0 && item.currentQuantity <= item.minimumStockQuantity })) });
+    res.json({ data: items.map(item => ({ ...item, lowStock: isLowStock(item) })) });
   } catch (error) { next(error); }
 });
 router.post('/', async (req, res, next) => {
@@ -36,7 +38,7 @@ router.patch('/:id', async (req, res, next) => {
     if (!item) return res.status(404).json({ error: { code: 'ITEM_NOT_FOUND', message: 'Inventory item not found.' } });
     try {
       if (patch.minimumStockQuantity !== undefined || patch.expiryDate !== undefined) await Notification.deleteMany({ relatedEntityId: item._id, type: 'medicine_expiry' });
-      if (item.minimumStockQuantity > 0 && item.currentQuantity <= item.minimumStockQuantity) await upsertNotification({ user: item.owner, title: 'Low inventory', message: `${item.itemName} is at ${item.currentQuantity} ${item.unit}. Minimum stock is ${item.minimumStockQuantity} ${item.unit}.`, type: 'low_inventory', severity: 'warning', relatedEntityId: item._id, dedupeKey: `low-stock:${item._id}` });
+      if (isLowStock(item)) await upsertNotification({ user: item.owner, title: 'Low inventory', message: `${item.itemName} is at ${item.currentQuantity} ${item.unit}. Minimum stock is ${item.minimumStockQuantity} ${item.unit}.`, type: 'low_inventory', severity: 'warning', relatedEntityId: item._id, dedupeKey: `low-stock:${item._id}` });
       else await Notification.deleteOne({ dedupeKey: `low-stock:${item._id}` });
     } catch (notificationError) { console.error('Inventory alert update failed:', notificationError.message); }
     res.json({ data: item });
@@ -73,7 +75,7 @@ router.post('/:id/transactions', async (req, res, next) => {
     changed = false;
     try {
       await upsertNotification({ user: req.user._id, title: 'Inventory updated', message: `${updated.itemName}: ${transactionType.replace('_', ' ').toLowerCase()} ${amount} ${updated.unit}. New balance: ${updated.currentQuantity} ${updated.unit}.`, type: 'inventory', severity: 'info', relatedEntityId: updated._id, dedupeKey: `inventory-transaction:${transaction._id}` });
-      if (updated.minimumStockQuantity > 0 && updated.currentQuantity <= updated.minimumStockQuantity) await upsertNotification({ user: req.user._id, title: 'Low inventory', message: `${updated.itemName} is at ${updated.currentQuantity} ${updated.unit}. Minimum stock is ${updated.minimumStockQuantity} ${updated.unit}.`, type: 'low_inventory', severity: 'warning', relatedEntityId: updated._id, dedupeKey: `low-stock:${updated._id}` });
+      if (isLowStock(updated)) await upsertNotification({ user: req.user._id, title: 'Low inventory', message: `${updated.itemName} is at ${updated.currentQuantity} ${updated.unit}. Minimum stock is ${updated.minimumStockQuantity} ${updated.unit}.`, type: 'low_inventory', severity: 'warning', relatedEntityId: updated._id, dedupeKey: `low-stock:${updated._id}` });
       else await Notification.deleteOne({ dedupeKey: `low-stock:${updated._id}` });
     } catch (notificationError) { console.error('Low-stock notification could not be updated:', notificationError.message); }
     res.status(201).json({ data: transaction, currentQuantity: updated.currentQuantity });

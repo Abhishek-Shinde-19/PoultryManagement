@@ -7,6 +7,7 @@ import InventoryItem from '../models/InventoryItem.js';
 import Notification from '../models/Notification.js';
 import Expense from '../models/Expense.js';
 import SensorReading from '../models/SensorReading.js';
+import { inventoryFilter } from '../utils/inventory.js';
 import { calculateMortality } from '../utils/farmCalculations.js';
 
 const router = Router(); router.use(authenticate, requireFarmOwner);
@@ -24,7 +25,7 @@ router.get('/dashboard', async (req, res, next) => {
       Batch.find({ owner: owner(req) }).populate('shed', 'name identificationNumber').sort({ placementDate: -1 }).limit(100),
       Batch.aggregate([{ $match: { owner: owner(req) } }, { $group: { _id: null, count: { $sum: '$cumulativeMortality' } } }]),
       DailyRecord.aggregate([{ $match: { owner: owner(req) } }, { $group: { _id: null, bags: { $sum: '$feedBags' }, kg: { $sum: '$feedKilograms' } } }]),
-      InventoryItem.countDocuments({ owner: owner(req), archived: false, minimumStockQuantity: { $gt: 0 }, $expr: { $lte: ['$currentQuantity', '$minimumStockQuantity'] } }),
+      InventoryItem.countDocuments(inventoryFilter(owner(req), { lowStock: true })),
       Notification.countDocuments({ user: owner(req), isRead: false }),
       Notification.find({ user: owner(req) }).sort({ createdAt: -1 }).limit(6),
       DailyRecord.aggregate([{ $match: { owner: owner(req), recordDate: period(req) } }, { $group: { _id: dayGroup, mortality: { $sum: '$mortality' } } }, { $sort: { _id: 1 } }]),
