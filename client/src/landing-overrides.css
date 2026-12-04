@@ -1,0 +1,140 @@
+.hero-image {
+  background-position: center 48%;
+}
+
+.approach-photo {
+  background-image: url('https://images.unsplash.com/photo-1573057408741-0db057898601?auto=format&fit=crop&w=1400&q=82');
+  background-position: center 52%;
+}
+
+.shed-image {
+  background-image: url('https://images.unsplash.com/photo-1723357018190-c0163698165b?auto=format&fit=crop&w=1400&q=82');
+  background-position: center 50%;
+}
+
+.nav-links > a:not(.nav-login) {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.text-link,
+.under-link {
+  min-height: 44px;
+}
+
+.mini-points,
+.operation-card p {
+  font-size: 12px;
+}
+
+.section-heading > p,
+.intro-copy p,
+.shed-copy > p,
+.platform-copy > p,
+.about-copy p {
+  font-size: 14px;
+}
+
+.platform-features small {
+  font-size: 12px;
+}
+
+.footer-links a,
+.footer-main > div:first-child > p {
+  font-size: 12px;
+}
+
+.button:focus-visible,
+.text-link:focus-visible,
+.under-link:focus-visible,
+.nav-links a:focus-visible,
+.menu-toggle:focus-visible,
+.email-row button:focus-visible {
+  outline: 3px solid #8caf84;
+  outline-offset: 3px;
+}
+
+@media (max-width: 850px) and (min-width: 681px) {
+  .site-header {
+    height: 65px;
+  }
+
+  .nav-wrap {
+    padding: 0 24px;
+  }
+
+  .menu-toggle {
+    display: block;
+    padding: 6px;
+  }
+
+  .nav-links {
+    display: none;
+    position: absolute;
+    top: 65px;
+    left: 0;
+    right: 0;
+    background: #fbfaf7;
+    padding: 18px 24px 23px;
+    box-shadow: 0 15px 20px #1c342115;
+    align-items: stretch;
+    gap: 0;
+    flex-direction: column;
+  }
+
+  .nav-links.open {
+    display: flex;
+  }
+
+  .nav-links > a:not(.nav-login) {
+    padding: 13px 0;
+    border-bottom: 1px solid #e9e9e2;
+  }
+
+  .nav-links .nav-login {
+    margin: 11px 0 0;
+    padding: 12px 13px;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 680px) {
+  .hero-image {
+    background-position: 61% center;
+  }
+
+  .hero-content {
+    padding-bottom: 60px;
+  }
+
+  .hero h1 {
+    max-width: 13ch;
+    font-size: clamp(40px, 10.5vw, 57px);
+  }
+
+  .hero-actions {
+    flex-wrap: wrap;
+    gap: 8px 18px;
+  }
+
+  .hero-note {
+    margin-top: 44px;
+  }
+
+  .platform.section {
+    gap: 36px;
+    padding-top: 84px;
+    padding-bottom: 84px;
+  }
+
+  .approach-photo,
+  .shed-image {
+    background-position: center;
+  }
+
+  .footer-links a,
+  .footer-main > div:first-child > p {
+    font-size: 11px;
+  }
+}

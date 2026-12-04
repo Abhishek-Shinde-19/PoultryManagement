@@ -11,6 +11,7 @@ import Expenses from './farm/Expenses.jsx';
 import FarmNotifications from './farm/FarmNotifications.jsx';
 import SensorMonitoring from './farm/SensorMonitoring.jsx';
 import { Loading, ArrowRightIcon } from './farm/components.jsx';
+import './workspace-gate.css';
 import { useEffect, useMemo, useState } from 'react';
 import axios from 'axios';
 import { io } from 'socket.io-client';
@@ -26,7 +27,6 @@ import {
   LogOut,
   Menu,
   PackageCheck,
-  RefreshCw,
   Sprout,
   Warehouse,
   X,
@@ -170,40 +170,31 @@ function FarmWorkspace() {
   if (authLoading) return <Loading />;
   if (!user)
     return (
-      <div className="workspace-gate">
-        <div className="section-kicker">FARM OWNER WORKSPACE</div>
-        <h1>Sign in to see your farm.</h1>
-        <p>Your private farm records require an authorized account.</p>
-        <Link className="button dark" to="/login">
-          Sign in <RefreshCw size={16} />
-        </Link>
-      </div>
+      <WorkspaceGate
+        title="Sign in to see your farm."
+        message="Farm records are private and available only to authorized farm-owner accounts."
+        actionLabel="Sign in"
+        actionTo="/login"
+      />
     );
   if (user.role !== 'farm_owner')
     return (
-      <div className="workspace-gate">
-        <div className="section-kicker">FARM OWNER WORKSPACE</div>
-        <h1>
-          {user.role === 'super_admin' ? 'Use the admin dashboard.' : 'This is a farmer account.'}
-        </h1>
-        <p>
-          {user.role === 'super_admin'
-            ? 'Farm records are available to farm-owner accounts.'
-            : 'Farm records are available after this account is set up as a farm owner.'}
-        </p>
-        {user.role === 'super_admin' ? (
-          <Link className="button dark" to="/admin">
-            Open admin dashboard <ArrowRightIcon />
-          </Link>
-        ) : (
-          <Link className="button dark" to="/community">
-            Open farmer community <ArrowRightIcon />
-          </Link>
-        )}{' '}
-        <button className="logout-button" onClick={logout}>
-          Sign out <LogOut size={16} />
-        </button>
-      </div>
+      <WorkspaceGate
+        title={user.role === 'super_admin' ? 'Use the admin dashboard.' : 'Farm-owner access required.'}
+        message={
+          user.role === 'super_admin'
+            ? 'This account belongs in platform administration rather than a farm workspace.'
+            : 'Your farmer account is ready for the community. Farm records are available only to authorized farm-owner accounts.'
+        }
+        actionLabel={user.role === 'super_admin' ? 'Open admin dashboard' : 'Open farmer community'}
+        actionTo={user.role === 'super_admin' ? '/admin' : '/community'}
+        note={
+          user.role === 'super_admin'
+            ? 'Use a farm-owner account to manage private farm records.'
+            : 'If you manage a farm, sign in with a farm-owner account to access its records.'
+        }
+        onSignOut={logout}
+      />
     );
   const nav = (
     <>
@@ -400,4 +391,50 @@ function FarmWorkspace() {
     </div>
   );
 }
+
+function WorkspaceGate({ title, message, actionLabel, actionTo, note, onSignOut }) {
+  return (
+    <div className="workspace-gate">
+      <header className="workspace-gate-header">
+        <Link className="brand" to="/" aria-label="Shivratna Poultry home">
+          <span className="brand-mark">
+            <Bird size={20} />
+          </span>
+          <span>
+            SHIVRATNA <i>POULTRY</i>
+          </span>
+        </Link>
+        <Link className="workspace-gate-home" to="/">
+          Public website <ArrowRightIcon />
+        </Link>
+      </header>
+      <main className="workspace-gate-main">
+        <section className="workspace-gate-card" aria-labelledby="workspace-gate-title">
+          <span className="workspace-gate-icon" aria-hidden="true">
+            <Warehouse size={24} />
+          </span>
+          <div className="section-kicker">FARM OWNER WORKSPACE</div>
+          <h1 id="workspace-gate-title">{title}</h1>
+          <p>{message}</p>
+          <div className="workspace-gate-actions">
+            <Link className="button dark" to={actionTo}>
+              {actionLabel} <ArrowRightIcon />
+            </Link>
+            {onSignOut && (
+              <button className="workspace-gate-signout" onClick={onSignOut}>
+                Sign out <LogOut size={16} />
+              </button>
+            )}
+          </div>
+          {note && <p className="workspace-gate-note">{note}</p>}
+        </section>
+      </main>
+      <footer className="workspace-gate-footer">
+        <span>Shivratna Poultry</span>
+        <span>Private farm records are for authorized farm-owner accounts.</span>
+      </footer>
+    </div>
+  );
+}
+
 export default FarmWorkspace;
